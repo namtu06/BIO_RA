@@ -2,7 +2,7 @@
 
 This repository contains a notebook-based RNA-seq analysis of glioblastoma (GBM), focused on how mitochondrial oxidative phosphorylation (OXPHOS) relates to cell-death pathways across GBM molecular subtypes.
 
-The current analysis workflow compares GDC GBM subtypes (Classical, Mesenchymal, and Proneural) with GDC normal samples. It combines differential expression, pathway and mitochondrial gene sets, enrichment analysis, and STRING protein-interaction networks. The repository also contains earlier CPTAC/GTEx exploratory analyses; figures from those analyses are labeled below so they are not mistaken for results from the current GDC workflow.
+The current analysis workflow compares GDC GBM subtypes (Classical, Mesenchymal, and Proneural) with GDC normal samples under the CPTAC GBM study. It combines differential expression, pathway and mitochondrial gene sets, enrichment analysis, and STRING protein-interaction networks. The repository also contains earlier CPTAC/GTEx exploratory analyses.
 
 ## Analysis workflow
 
@@ -20,7 +20,9 @@ Run the numbered notebooks in order from the `notebooks/` directory:
 | `NEW_06_02_death_enrichment.ipynb` | Analyze cell-death pathways, including apoptosis, autophagy, ferroptosis, necroptosis, and pyroptosis. |
 | `NEW_07_network.ipynb` | Analyze and visualize STRING interaction networks and their pathway/OXPHOS annotations. |
 
-Most notebooks read and write files under `../data/`, relative to the `notebooks/` directory. Run them with that directory as the notebook working directory, and execute earlier notebooks first to produce the files needed downstream.
+GBM and Normal samples subfolders exported from GDC are saved under `../data/raw/CPTAC_GBM/GBM`  and `../data/raw/CPTAC_GBM/normal` 
+
+Most notebooks read and write files under `../data/`, relative to the `notebooks/` directory. Run them with that directory as the notebook working directory, and execute earlier notebooks first to produce the files needed downstream. 
 
 ## Inputs and outputs
 
