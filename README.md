@@ -20,7 +20,7 @@ Run the numbered notebooks in order from the `notebooks/` directory:
 | `NEW_06_02_death_enrichment.ipynb` | Analyze cell-death pathways, including apoptosis, autophagy, ferroptosis, necroptosis, and pyroptosis. |
 | `NEW_07_network.ipynb` | Analyze and visualize STRING interaction networks and their pathway/OXPHOS annotations. |
 
-GBM and Normal samples subfolders exported from GDC are saved under `../data/raw/CPTAC_GBM/GBM`  and `../data/raw/CPTAC_GBM/normal` 
+GBM and Normal samples subfolders exported from GDC are saved under `../data/raw/CPTAC_GBM/GBM/`  and `../data/raw/CPTAC_GBM/normal/` 
 
 Most notebooks read and write files under `../data/`, relative to the `notebooks/` directory. Run them with that directory as the notebook working directory, and execute earlier notebooks first to produce the files needed downstream. 
 
