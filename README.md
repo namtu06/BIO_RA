@@ -1,146 +1,59 @@
-# 🧬 Integrative Network Analysis of Mitochondrial Complexes and Glioblastoma Multiomics Data
+# Glioblastoma Mitochondrial and Cell-Death Network Analysis
 
-> **Computational analysis of glioblastoma transcriptomics, biological processes, mitochondrial OXPHOS complexes, and protein-interaction networks.**
+This repository contains a notebook-based RNA-seq analysis of glioblastoma (GBM), focused on how mitochondrial oxidative phosphorylation (OXPHOS) relates to cell-death pathways across GBM molecular subtypes.
 
-![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python)
-![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-orange?logo=jupyter)
-![PyDESeq2](https://img.shields.io/badge/PyDESeq2-Differential%20Expression-green)
-![NetworkX](https://img.shields.io/badge/NetworkX-Network%20Analysis-red)
-![STRING](https://img.shields.io/badge/STRING-Protein%20Interactions-purple)
+The current analysis workflow compares GDC GBM subtypes (Classical, Mesenchymal, and Proneural) with GDC normal samples. It combines differential expression, pathway and mitochondrial gene sets, enrichment analysis, and STRING protein-interaction networks. The repository also contains earlier CPTAC/GTEx exploratory analyses; figures from those analyses are labeled below so they are not mistaken for results from the current GDC workflow.
 
----
+## Analysis workflow
 
-## 🧠 Project Description
+Run the numbered notebooks in order from the `notebooks/` directory:
 
-Glioblastoma (GBM) is an aggressive brain tumor with substantial molecular heterogeneity. We know that its aggressiveness stems from improper cell deaths, which are mainly maintained by the mitochondria and its activities. We also know that OXPHOS plays a major role in enabling those activities and performing mitochondrial homeostasis.
+| Notebook | Purpose |
+| --- | --- |
+| `NEW_01.ipynb` | Prepare GDC GBM and normal count matrices, sample metadata, and gene annotations. |
+| `NEW_02.ipynb` | Run PyDESeq2 differential-expression comparisons for each GBM subtype against GDC normal samples. |
+| `NEW_02_02_QC.ipynb` | Inspect sample-level expression and quality-control patterns (optional). |
+| `NEW_03_diff.ipynb` | Summarize differential-expression results and plot subtype comparisons. |
+| `NEW_04_pathways.ipynb` | Identify differentially expressed genes in selected pathway gene sets. |
+| `NEW_05_mitochannel.ipynb` | Classify MitoCarta and OXPHOS Complex I–V genes by subtype. |
+| `NEW_06_01_mito_enrichment copy.ipynb` | Run mitochondrial gene-set enrichment and prepare gene lists for network analysis. |
+| `NEW_06_02_death_enrichment.ipynb` | Analyze cell-death pathways, including apoptosis, autophagy, ferroptosis, necroptosis, and pyroptosis. |
+| `NEW_07_network.ipynb` | Analyze and visualize STRING interaction networks and their pathway/OXPHOS annotations. |
 
-This project asks a more specific question:
+Most notebooks read and write files under `../data/`, relative to the `notebooks/` directory. Run them with that directory as the notebook working directory, and execute earlier notebooks first to produce the files needed downstream.
 
-> **How are apoptosis-related molecular processes connected to mitochondrial oxidative phosphorylation (OXPHOS) complexes in glioblastoma?**
+## Inputs and outputs
 
-Rather than looking at differential expression alone, the project combines several levels of analysis:
+Data files and intermediate/generated tables are kept under `data/`, which is ignored by Git. They are not included in this repository. Before running the workflow, provide the source files expected by the notebooks, including GDC count data and sample metadata/subtype annotations, and the MitoCarta 3.0 workbook (`Human.MitoCarta3.0.xls`). The notebooks generate processed matrices and differential-expression, pathway, enrichment, and network inputs under `data/processed/` and `data/interim/`.
+
+The network notebook expects STRING interaction tables under `data/interim/STRING_output/`. Enrichment uses Enrichr through GSEApy, which requires network access. The exact input filenames and paths are defined in each notebook.
+
+## Figures
+
+The following committed figures are from the earlier Classical GBM versus GTEx/control exploratory analysis. They illustrate the kinds of outputs in the repository; they are not presented as results from the current GDC subtype workflow.
+
+### Classical GBM versus GTEx
+
+<img src="results/figures/TRANS_PCA.png" alt="PCA of Classical GBM and GTEx samples" width="350">
+<img src="results/figures/TRANS_VOLCANO.png" alt="Volcano plot for Classical GBM versus GTEx" width="350">
+
+### Enrichment and network examples
+
+<img src="results/figures/GO_Enrich.png" alt="Enriched cell-death-related biological processes" width="350">
+
+<img src="results/figures/classical_network.svg" alt="Classical GBM protein-interaction network" width="500">
+
+## Software
+
+The notebooks use Python 3.11 and common scientific Python packages, including pandas, NumPy, Matplotlib, Seaborn, scikit-learn, SciPy, statsmodels, PyDESeq2, GSEApy, and NetworkX. Some inputs are Excel workbooks, so an Excel reader such as `openpyxl` may also be needed. The `requirements.txt` file is a brief package note rather than a complete, pinned environment specification; install and manage the dependencies in your preferred Python/Jupyter environment.
+
+## Repository layout
 
 ```text
-                 🧬 GBM transcriptomics
-                         │
-                         ▼
-                Differential expression
-                      PyDESeq2
-                         │
-              ┌──────────┴──────────┐
-              ▼                     ▼
-        GO enrichment         OXPHOS genes
-              │               Complex I–V
-              |                     |
-              |                     │
-              └──────────┬──────────┘
-                         ▼
-                🔗 STRING network
-                         │
-                         ▼
-              NetworkX analysis
-                         │
-                         ▼
-             🧩 Apoptosis–OXPHOS
-                  interactions
-
-
-
+notebooks/          Numbered analysis notebooks and older exploratory notebooks
+src/                Reusable differential-expression, enrichment, and helper code
+results/figures/    Committed example plots
+data/raw/           Local source data (not tracked by Git)
+data/processed/     Generated processed tables (not tracked by Git)
+data/interim/       Generated intermediate tables and network files (not tracked by Git)
 ```
-With home-made plotting for easier customization!
-
-DISCLAIMER: All results currently displayed for Classical Subtype only, sorry for the inconvinience
-
-# 🔍 0. Exploratory Data Analysis
-
-Initial Inspection of top 250 expressed genes, and PCA of raw gene counts
-
-<img src="https://github.com/namtu06/BIO_RA/blob/main/results/figures/expression.png" alt="Heatmap" width="430"/> <img src="https://github.com/namtu06/BIO_RA/blob/main/results/figures/TRANS_PCA.png" alt="PCA" width="500"/>
-
-Very different levels of expression, and PCA shows the 2 groups are very distinct from one another.
-
-# 🧬 1. Transcriptomic Differential Expression
-
-```
-CPTAC expression data
-        ↓
-Sample selection
-        ↓
-Count matrix preparation
-        ↓
-Sample metadata
-        ↓
-PyDESeq2
-        ↓
-log2FC + p-values
-        ↓
-Multiple-testing correction
-        ↓
-Significantly dysregulated genes
-```
-The differential-expression results provide the foundation for the downstream functional and network analyses.
-
-<img src="https://github.com/namtu06/BIO_RA/blob/main/results/figures/TRANS_VOLCANO.png" alt="Volcano plot" width="400"/>
-
-
-Figure: Differential expression between GBM and reference samples (Left). PCA with raw gene count (Right).
-
-## Key metrics
-
-| Metric            | Result |
-| ----------------- | -----: |
-| Significant genes |  `32067` |
-| Upregulated       |  `20328` |
-| Downregulated     |  `6949` |
-| FDR threshold     |  `0.05` |
-| Log2FC threshold  |  `1.00`  |
-
-# 🧩 2. Gene Ontology Enrichment
-
-
-Significantly dysregulated genes are investigated using Gene Ontology Biological Process enrichment.
-
-The purpose is to determine which biological processes are overrepresented among the dysregulated genes.
-
-Particular attention is given to processes associated with:
-
-Cellular Respiration
-Mitochondrial function
-OXPHOS
-
-📊 GO enrichment
-
-<img src="https://github.com/namtu06/BIO_RA/blob/main/results/figures/GO_Enrich.png" alt="GO Enrichment" width="500"/>
-
-
-
-
-OXPHOS-related GO Biological Process terms are highlighted to identify processes that can subsequently be investigated in the protein-interaction network.
-
-
-# 🔗 3. Protein-Interaction Network Analysis
-
-Differentially relevant genes are mapped to protein-interaction networks using STRING.
-
-Network analysis is performed using NetworkX.
-
-```
- OXPHOS-related genes from DE               Apoptosis-related genes
-        │                                       |
-        └────────────┼──────────────────────────┘
-                     │
-              Protein network
-```
-
-# To be continued...
-
-
-
-
-
-
-
-
-
-
-
