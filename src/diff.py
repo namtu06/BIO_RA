@@ -117,6 +117,8 @@ def volcano_plot(results, title):
     plt.ylabel("-log10(adjusted p-value)")
     plt.title(title)
     plt.legend()
+    plt.xlim(-11, 11)
+    plt.ylim(-1, 121)
 
     plt.show()
     
