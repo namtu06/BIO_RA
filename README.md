@@ -19,6 +19,26 @@ Run the numbered notebooks in order from the `notebooks/` directory:
 | `NEW_06_01_mito_enrichment copy.ipynb` | Run mitochondrial gene-set enrichment and prepare gene lists for network analysis. |
 | `NEW_06_02_death_enrichment.ipynb` | Analyze cell-death pathways, including apoptosis, autophagy, ferroptosis, necroptosis, and pyroptosis. |
 | `NEW_07_network.ipynb` | Analyze and visualize STRING interaction networks and their pathway/OXPHOS annotations. |
+| `NEW_08_further_analysis.ipynb` | Quantify network overlap with cell-death and OXPHOS pathways, summarize pathway-complex edge counts, and compare log2 fold changes for genes in each STRING network. |
+
+## Current further-analysis work
+
+`NEW_08_further_analysis.ipynb` uses the subtype STRING interaction nodes and links them back to the differential-expression tables produced upstream:
+
+- Filters cell-death and OXPHOS gene lists to the nodes present in each subtype network.
+- Compares expression by pathway and respiratory-chain complex with subtype-specific log2FC plots.
+- Reports separate plots for all network genes in a pathway or complex and for phosphorylation-highlighted genes.
+- Summarizes edge counts between OXPHOS complexes and cell-death pathways.
+
+The current network overlap contains:
+
+| GBM subtype | Cell-death genes | OXPHOS genes |
+| --- | ---: | ---: |
+| Proneural | 244 | 151 |
+| Mesenchymal | 289 | 152 |
+| Classical | 272 | 152 |
+
+The notebook writes generated SVG figures under `data/interim/network_stat/<subtype>/`, including per-subtype network cell-death/OXPHOS log2FC plots and phosphorylation-highlighted plots.
 
 GBM and Normal samples subfolders exported from GDC are saved under `../data/raw/CPTAC_GBM/GBM/`  and `../data/raw/CPTAC_GBM/normal/`.
 
@@ -28,7 +48,7 @@ Most notebooks read and write files under `../data/`, relative to the `notebooks
 
 Data files and intermediate/generated tables are kept under `data/`, which is ignored by Git. They are not included in this repository. Before running the workflow, provide the source files expected by the notebooks, including GDC count data and sample metadata/subtype annotations, and the MitoCarta 3.0 workbook (`Human.MitoCarta3.0.xls`). The notebooks generate processed matrices and differential-expression, pathway, enrichment, and network inputs under `data/processed/` and `data/interim/`.
 
-The network notebook expects STRING interaction tables under `data/interim/STRING_output/`. Enrichment uses Enrichr through GSEApy, which requires network access. The exact input filenames and paths are defined in each notebook.
+The network notebook expects STRING interaction tables under `data/interim/STRING_output/`. The further-analysis notebook reads network statistics and subtype differential-expression tables under `data/interim/network_stat/`, `data/interim/pathway/`, and `data/interim/mito/` and writes summary tables and SVG plots back into `data/interim/network_stat/`. Enrichment uses Enrichr through GSEApy, which requires network access. The exact input filenames and paths are defined in each notebook.
 
 ## Figures
 
