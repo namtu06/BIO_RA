@@ -19,7 +19,7 @@ Run the numbered notebooks in order from the `notebooks/` directory:
 | `NEW_06_01_mito_enrichment copy.ipynb` | Run mitochondrial gene-set enrichment and prepare gene lists for network analysis. |
 | `NEW_06_02_death_enrichment.ipynb` | Analyze cell-death pathways, including apoptosis, autophagy, ferroptosis, necroptosis, and pyroptosis. |
 | `NEW_07_network.ipynb` | Analyze and visualize STRING interaction networks and their pathway/OXPHOS annotations. |
-| `NEW_08_further_analysis.ipynb` | Quantify network overlap with cell-death and OXPHOS pathways, summarize pathway-complex edge counts, and compare log2 fold changes for genes in each STRING network. |
+| `NEW_08_further_analysis.ipynb` | Quantify network overlap with cell-death and OXPHOS pathways, summarize pathway-complex edge counts, and compare log2 fold changes for genes in each STRING network. Hopefully the final notebook of the publication at least. |
 
 ## Current further-analysis work
 
